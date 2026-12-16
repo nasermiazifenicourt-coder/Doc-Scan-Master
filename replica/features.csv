@@ -1,0 +1,24 @@
+feature,area,priority,original,clone,notes
+Camera scan with live border detection,scan,must,yes,yes,OpenCV
+Manual corner crop with magnifier,scan,must,yes,yes,
+Batch scan,scan,must,yes,yes,
+Gallery multi-import,scan,must,yes,yes,
+ID card (2 sides on one page),scan,should,yes,yes,
+Book scan (split spread),scan,should,yes,yes,splits at the middle
+Filters and brightness/contrast,edit,must,yes,yes,8 filters
+Folders / search / sort / favourites,files,must,yes,yes,
+PDF export with password,export,must,yes,yes,
+JPG and long image export,export,should,yes,yes,
+OCR Bangla + English,ocr,must,yes,yes,Tesseract offline
+Word / TXT export,ocr,should,yes,yes,text only
+Signature and markup,edit,must,yes,yes,
+Watermark,edit,should,yes,yes,
+PDF merge / split / compress / lock / unlock,pdf,should,yes,yes,
+PDF import and PDF to images,pdf,should,yes,yes,
+ID photo sheet,tools,could,yes,yes,no background removal
+QR scan and QR maker,tools,could,yes,yes,
+Print,export,should,yes,yes,
+App lock / recycle bin / backup,app,should,yes,yes,local ZIP backup
+Cloud account sync,app,could,yes,skip,needs a backend
+AI tools / translation,ai,could,yes,skip,needs paid APIs
+PDF to Excel,pdf,could,yes,skip,needs a table-recognition service
