@@ -54,6 +54,56 @@ object Detector {
         } catch (e: Throwable) { netFailed = true; return null }
     }
 
+
+    /** A page that runs past the photo edge gets a too-small quad: push each side outwards while the strip beyond it still
+     *  looks like paper (similar brightness, no edge between), up to the image border. */
+    private fun growToPaper(q0: Array<DoubleArray>, gb: ByteArray, w: Int, h: Int): Array<DoubleArray> {
+        val cx = q0.sumOf { it[0] } / 4; val cy = q0.sumOf { it[1] } / 4
+        val lines = ArrayList<DoubleArray>()   // px, py, dx, dy
+        for (i in 0..3) {
+            val a = q0[i]; val b = q0[(i + 1) % 4]
+            val len = hypot(b[0] - a[0], b[1] - a[1]); val dx = (b[0] - a[0]) / len; val dy = (b[1] - a[1]) / len
+            var nx = -dy; var ny = dx
+            if (nx * ((a[0] + b[0]) / 2 - cx) + ny * ((a[1] + b[1]) / 2 - cy) < 0) { nx = -nx; ny = -ny }
+            fun med(o: Double): Double? {
+                val v = ArrayList<Int>()
+                for (k in 0 until 40) {
+                    val t = 0.15 + 0.7 * k / 39.0
+                    for (th in 0..8 step 2) {
+                        val x = (a[0] + (b[0] - a[0]) * t + nx * (o + th)).roundToInt()
+                        val y = (a[1] + (b[1] - a[1]) * t + ny * (o + th)).roundToInt()
+                        if (x < 0 || y < 0 || x >= w || y >= h) return null
+                        v.add(gb[y * w + x].toInt() and 255)
+                    }
+                }
+                v.sort(); return v[v.size / 2].toDouble()
+            }
+            val ref: Double? = med(-12.0) ?: med(-6.0)
+            var o = 0.0
+            if (ref != null) {
+                var prev: Double = ref
+                val lim = 0.5 * max(w, h)
+                while (o < lim) {
+                    val m = med(o + 3.0)
+                    if (m == null) { o += 3.0; break }
+                    if (abs(m - ref) > 0.15 * ref + 10 || abs(m - prev) > 6) break
+                    prev = m; o += 3.0
+                }
+            }
+            lines.add(doubleArrayOf(a[0] + nx * o, a[1] + ny * o, dx, dy))
+        }
+        val res = Array(4) { DoubleArray(2) }
+        for (i in 0..3) {
+            val l1 = lines[(i + 3) % 4]; val l2 = lines[i]
+            val det = l1[2] * (-l2[3]) - (-l2[2]) * l1[3]
+            if (abs(det) < 1e-6) { res[i][0] = q0[i][0]; res[i][1] = q0[i][1]; continue }
+            val rx = l2[0] - l1[0]; val ry = l2[1] - l1[1]
+            val t = (rx * (-l2[3]) - (-l2[2]) * ry) / det
+            res[i][0] = (l1[0] + l1[2] * t).coerceIn(0.0, w - 1.0); res[i][1] = (l1[1] + l1[3] * t).coerceIn(0.0, h - 1.0)
+        }
+        return res
+    }
+
     private fun plausible(q: Array<DoubleArray>, w: Int, h: Int): Boolean {
         val a = polyArea(q) / (w * h)
         if (a < 0.10 || a > 0.995 || !convex(q)) return false
@@ -116,8 +166,9 @@ object Detector {
         ordered.addAll(loose.filter { it.area < 0.995 * w * h }.sortedByDescending { it.area })
         val diag = hypot(w.toDouble(), h.toDouble())
         val out = ArrayList<Array<DoubleArray>>()
-        fun add(r0: Array<DoubleArray>, ref: Boolean) {
-            val r = order(if (ref) refine(r0, gx, gy, w, h) else r0)
+        fun add(r0: Array<DoubleArray>, ref: Boolean, grow: Boolean = true) {
+            val r1 = order(if (ref) refine(r0, gx, gy, w, h) else r0)
+            val r = if (grow) order(growToPaper(r1, bArr, w, h)) else r1
             val dup = out.any { o -> (0..3).all { hypot(o[it][0] - r[it][0], o[it][1] - r[it][1]) < 0.03 * diag } }
             if (!dup) out.add(r)
         }
@@ -128,7 +179,7 @@ object Detector {
         for (f in doubleArrayOf(0.02, 0.06, 0.12, 0.2)) {
             if (out.size >= 10) break
             val x0 = w * f; val y0 = h * f; val x1 = w * (1 - f); val y1 = h * (1 - f)
-            add(arrayOf(doubleArrayOf(x0, y0), doubleArrayOf(x1, y0), doubleArrayOf(x1, y1), doubleArrayOf(x0, y1)), false)
+            add(arrayOf(doubleArrayOf(x0, y0), doubleArrayOf(x1, y0), doubleArrayOf(x1, y1), doubleArrayOf(x0, y1)), false, false)
         }
         s.release()
         // never cut the text: grow every proposal ~2.5% outward from its centre (a sliver of table is better than lost words)
