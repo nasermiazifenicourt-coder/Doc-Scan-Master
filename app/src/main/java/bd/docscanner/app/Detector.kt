@@ -131,7 +131,11 @@ object Detector {
             add(arrayOf(doubleArrayOf(x0, y0), doubleArrayOf(x1, y0), doubleArrayOf(x1, y1), doubleArrayOf(x0, y1)), false)
         }
         s.release()
-        return out.map { q -> q.flatMap { listOf((it[0] / w).toFloat().coerceIn(0f, 1f), (it[1] / h).toFloat().coerceIn(0f, 1f)) } }
+        // never cut the text: grow every proposal ~2.5% outward from its centre (a sliver of table is better than lost words)
+        return out.map { q ->
+            val cx = q.sumOf { it[0] } / 4; val cy = q.sumOf { it[1] } / 4
+            q.flatMap { listOf(((cx + (it[0] - cx) * 1.025) / w).toFloat().coerceIn(0f, 1f), ((cy + (it[1] - cy) * 1.025) / h).toFloat().coerceIn(0f, 1f)) }
+        }
     }
 
     private fun kernel(n: Int) = Imgproc.getStructuringElement(Imgproc.MORPH_RECT, Size(n.toDouble(), n.toDouble()))
