@@ -103,15 +103,11 @@ fun DocScreen(vm: AppVM, s: Screen.Doc) {
         floatingActionButton = {
             if (!zoomed) Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SmallFloatingActionButton({ gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
-                    Icon(Icons.Default.PhotoLibrary, tr("Add from gallery", "গ্যালারি থেকে যোগ"))
+                    Icon(Icons.Default.PhotoLibrary, tr("Add from gallery (custom crop)", "গ্যালারি থেকে যোগ"))
                 }
+                SmallFloatingActionButton({ vm.push(Screen.Camera(ScanMode.SINGLE, doc.id)) }) { Icon(Icons.Default.CameraAlt, null) }
                 ExtendedFloatingActionButton(
-                    onClick = smartScan, containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                    icon = { Icon(Icons.Default.AutoAwesome, null) },
-                    text = { Text(tr("Smart scan", "স্মার্ট স্ক্যান")) }
-                )
-                ExtendedFloatingActionButton(
-                    onClick = { vm.push(Screen.Camera(ScanMode.SINGLE, doc.id)) },
+                    onClick = smartScan,
                     icon = { Icon(Icons.Default.AddAPhoto, null) },
                     text = { Text(tr("Scan new page", "নতুন পৃষ্ঠা স্ক্যান")) }
                 )

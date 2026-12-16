@@ -13,5 +13,5 @@ dependencyResolutionManagement {
         maven("https://jitpack.io")
     }
 }
-rootProject.name = "DocScanner"
+rootProject.name = "DocScanMaster"
 include(":app")

@@ -1,4 +1,4 @@
-# Doc Scanner BD
+# Doc Scan Master
 
 Offline Android document scanner (Kotlin, Jetpack Compose). Bangla default UI with English.
 

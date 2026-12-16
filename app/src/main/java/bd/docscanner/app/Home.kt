@@ -148,7 +148,7 @@ fun DocsTab(vm: AppVM, onImport: () -> Unit) {
                 )
             } else {
                 TopAppBar(
-                    title = { Text("Doc Scanner BD", fontWeight = FontWeight.Bold) },
+                    title = { Text("Doc Scan Master", fontWeight = FontWeight.Bold) },
                     actions = {
                         IconButton({ searching = true }) { Icon(Icons.Default.Search, null) }
                         IconButton({ Prefs.gridView = !Prefs.gridView; Prefs.save() }) {
@@ -170,16 +170,13 @@ fun DocsTab(vm: AppVM, onImport: () -> Unit) {
         },
         floatingActionButton = {
             if (!selecting) Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                SmallFloatingActionButton(onClick = onImport, containerColor = MaterialTheme.colorScheme.secondary) { Icon(Icons.Default.Image, null) }
+                SmallFloatingActionButton(onClick = {
+                    vm.toast(tr("Tap the gallery icon inside the scanner to pick photos", "স্ক্যানারের ভেতরের গ্যালারি আইকনে চেপে ছবি নিন")); smartScan()
+                }, containerColor = MaterialTheme.colorScheme.secondary) { Icon(Icons.Default.Image, null) }
+                SmallFloatingActionButton(onClick = { vm.push(Screen.Camera(ScanMode.SINGLE, null)) }) { Icon(Icons.Default.CameraAlt, null) }
                 ExtendedFloatingActionButton(
                     onClick = smartScan,
-                    icon = { Icon(Icons.Default.AutoAwesome, null) },
-                    text = { Text(tr("Smart scan", "স্মার্ট স্ক্যান")) },
-                    containerColor = MaterialTheme.colorScheme.tertiaryContainer
-                )
-                ExtendedFloatingActionButton(
-                    onClick = { vm.push(Screen.Camera(ScanMode.SINGLE, null)) },
-                    icon = { Icon(Icons.Default.CameraAlt, null) },
+                    icon = { Icon(Icons.Default.DocumentScanner, null) },
                     text = { Text(tr("Scan", "স্ক্যান")) }
                 )
             }
@@ -501,8 +498,8 @@ fun SettingsContent(vm: AppVM) {
             }
         }
         item {
-            Text(tr("Doc Scanner BD 2.0 — works fully offline. Your files never leave the phone unless you share them.",
-                "Doc Scanner BD ২.০ — পুরোপুরি অফলাইনে চলে। আপনি শেয়ার না করলে ফাইল ফোনের বাইরে যায় না।"),
+            Text(tr("Doc Scan Master 3.2 — works fully offline. Your files never leave the phone unless you share them.",
+                "Doc Scan Master ৩.২ — পুরোপুরি অফলাইনে চলে। আপনি শেয়ার না করলে ফাইল ফোনের বাইরে যায় না।"),
                 fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(80.dp))
         }
